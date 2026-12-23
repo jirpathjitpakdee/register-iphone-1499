@@ -5,6 +5,7 @@ import {
 } from "@/lib/api-request";
 import { putDocumentObject } from "@/lib/document-storage";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import {
   hashDocumentUploadToken,
   verifyDocumentUploadToken,
@@ -66,7 +67,10 @@ export async function POST(request) {
     return errorResponse("ลิงก์อัปโหลดเอกสารไม่ถูกต้อง กรุณาอัปโหลดใหม่อีกครั้ง", 422);
   }
 
-  const verification = verifyDocumentUploadToken(token, { now: new Date() });
+  const verification = verifyDocumentUploadToken(token, {
+    now: new Date(),
+    projectTag: PROJECT_TAG,
+  });
   if (!verification.ok) {
     if (verification.reason === "unavailable") {
       return errorResponse(
@@ -126,6 +130,7 @@ export async function POST(request) {
   try {
     const uploaded = await putDocumentObject({
       objectKey: document.objectKey,
+      projectTag: document.projectTag,
       mimeType: document.mimeType,
       sizeBytes: document.sizeBytes,
       type: document.type,

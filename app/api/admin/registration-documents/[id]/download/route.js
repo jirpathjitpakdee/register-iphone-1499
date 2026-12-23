@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentStaff } from "@/lib/auth";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { getDocumentDownloadLinkForStaff } from "@/lib/registration-documents";
 import { getClientIpFromHeaders } from "@/lib/request";
 
@@ -25,6 +26,7 @@ export async function GET(request, { params }) {
   const result = await getDocumentDownloadLinkForStaff(id, {
     staff,
     ip: getClientIpFromHeaders(request.headers),
+    projectTag: PROJECT_TAG,
   });
   if (!result.ok) {
     return errorResponse(result.status, result.message);

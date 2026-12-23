@@ -55,11 +55,12 @@ enum RegistrationDocumentAuditAction {
 
 model Registration {
   id                             String                      @id @default(cuid())
+  projectTag                     String
   referenceCode                  String                      @unique
-  submissionKey                  String?                     @unique
-  fullName                       String                      @unique
-  nationalId                     String?                     @unique
-  phone                          String                      @unique
+  submissionKey                  String?
+  fullName                       String
+  nationalId                     String?
+  phone                          String
   email                          String?
   brand                          String
   model                          String
@@ -92,13 +93,17 @@ model Registration {
   confirmationTokens             RegistrationConfirmationToken[]
   documents                      RegistrationDocument[]
 
-  @@index([createdAt])
-  @@index([status])
-  @@index([brand])
-  @@index([model])
-  @@index([packageCode])
-  @@index([email])
-  @@index([emailConfirmationStatus, emailConfirmationExpiresAt])
+  @@unique([projectTag, submissionKey])
+  @@unique([projectTag, fullName])
+  @@unique([projectTag, nationalId])
+  @@unique([projectTag, phone])
+  @@index([projectTag, createdAt])
+  @@index([projectTag, status])
+  @@index([projectTag, brand])
+  @@index([projectTag, model])
+  @@index([projectTag, packageCode])
+  @@index([projectTag, email])
+  @@index([projectTag, emailConfirmationStatus, emailConfirmationExpiresAt], map: "registrations_projectTag_emailStatus_expiresAt_idx")
   @@map("registrations")
 }
 
@@ -133,7 +138,8 @@ model RegistrationStatusHistory {
 
 model RegisterVisit {
   id           String   @id @default(cuid())
-  visitId      String   @unique
+  projectTag   String
+  visitId      String
   visitorId    String
   ipAddress    String?
   entryPoint   String
@@ -141,9 +147,10 @@ model RegisterVisit {
   campaignCode String?
   visitedAt    DateTime @default(now())
 
-  @@index([visitedAt])
-  @@index([entryPoint, visitedAt])
-  @@index([visitorId, visitedAt])
+  @@unique([projectTag, visitId])
+  @@index([projectTag, visitedAt])
+  @@index([projectTag, entryPoint, visitedAt])
+  @@index([projectTag, visitorId, visitedAt])
   @@map("register_visits")
 }
 
@@ -177,6 +184,7 @@ model StaffSession {
 
 model RegistrationDocument {
   id                         String                          @id @default(cuid())
+  projectTag                 String
   registrationId             String?
   registration               Registration?                   @relation(fields: [registrationId], references: [id], onDelete: Cascade)
   type                       RegistrationDocumentType
@@ -195,9 +203,9 @@ model RegistrationDocument {
   updatedAt                  DateTime                        @updatedAt
   auditLogs                  RegistrationDocumentAuditLog[]
 
-  @@index([registrationId])
-  @@index([status, createdAt])
-  @@index([uploadTokenExpiresAt])
+  @@index([projectTag, registrationId])
+  @@index([projectTag, status, createdAt])
+  @@index([projectTag, uploadTokenExpiresAt])
   @@map("registration_documents")
 }
 

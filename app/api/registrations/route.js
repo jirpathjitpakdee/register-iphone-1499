@@ -5,6 +5,7 @@ import {
   readJsonBody,
 } from "@/lib/api-request";
 import { getRequestPublicOrigin } from "@/lib/host-policy";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { submitPublicRegistration } from "@/lib/registration-service";
 import { getClientIpFromHeaders } from "@/lib/request";
 
@@ -45,6 +46,7 @@ export async function POST(request) {
     {
       ip: getClientIpFromHeaders(request.headers),
       siteOrigin: getRequestPublicOrigin(request.headers),
+      projectTag: PROJECT_TAG,
     },
   );
 

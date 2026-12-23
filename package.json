@@ -8,12 +8,12 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-default-type=module --test tests/mail-from.test.mjs tests/duplicate-identity-protection.test.mjs",
+    "test": "bun test tests",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "staff:create": "node scripts/create-staff.js",
-    "documents:cleanup": "node scripts/cleanup-registration-documents.js"
+    "documents:cleanup": "bun scripts/cleanup-registration-documents.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1195.0",

@@ -5,6 +5,7 @@ import {
   readJsonBody,
 } from "@/lib/api-request";
 import { isValidVisitorId, recordRegisterVisit } from "@/lib/register-visits";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { getClientIpFromHeaders } from "@/lib/request";
 import {
   VISITOR_COOKIE_MAX_AGE_SECONDS,
@@ -57,6 +58,7 @@ export async function POST(request) {
       visitorId: isValidVisitorId(cookieVisitorId)
         ? cookieVisitorId
         : undefined,
+      projectTag: PROJECT_TAG,
     },
   );
 

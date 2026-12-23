@@ -4,6 +4,7 @@ import {
   jsonResponse,
   readJsonBody,
 } from "@/lib/api-request";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { verifyEmailConfirmationToken } from "@/lib/registration-service";
 import { getClientIpFromHeaders } from "@/lib/request";
 
@@ -24,6 +25,7 @@ export async function POST(request) {
 
   const result = await verifyEmailConfirmationToken(body.data.token, {
     ip: getClientIpFromHeaders(request.headers),
+    projectTag: PROJECT_TAG,
   });
 
   if (result.ok) {

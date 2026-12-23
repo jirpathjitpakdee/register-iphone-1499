@@ -5,6 +5,7 @@ import {
   readJsonBody,
 } from "@/lib/api-request";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { createDocumentUploadRequest } from "@/lib/registration-documents";
 import { getClientIpFromHeaders } from "@/lib/request";
 
@@ -43,7 +44,9 @@ export async function POST(request) {
     );
   }
 
-  const result = await createDocumentUploadRequest(body.data);
+  const result = await createDocumentUploadRequest(body.data, {
+    projectTag: PROJECT_TAG,
+  });
   if (!result.ok) {
     return jsonResponse({ ok: false, message: result.message }, result.status);
   }

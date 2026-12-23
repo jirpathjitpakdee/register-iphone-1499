@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getRequestPublicOrigin } from "@/lib/host-policy";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { submitPublicRegistration } from "@/lib/registration-service";
 import { getClientIp } from "@/lib/request";
 
@@ -40,7 +41,7 @@ export async function submitRegistration(_prevState, formData) {
       },
       statementPassword: formData.get("statementPassword"),
     },
-    { ip, siteOrigin },
+    { ip, siteOrigin, projectTag: PROJECT_TAG },
   );
 
   if (!result.ok) {

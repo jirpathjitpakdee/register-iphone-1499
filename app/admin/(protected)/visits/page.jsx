@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getAdminUrlBuilders } from "@/lib/admin-urls";
 import { formatThaiDateTime } from "@/lib/format";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { getRegisterVisitStats } from "@/lib/register-visits";
 import {
   getVisitEntryPointLabel,
@@ -65,7 +66,7 @@ async function VisitsReport({ searchParams }) {
   const visitsHref = adminHref("/admin/visits");
   const rawRange = Array.isArray(raw.range) ? raw.range[0] : raw.range;
   const selectedRange = resolveVisitRange(rawRange);
-  const stats = await getRegisterVisitStats(selectedRange);
+  const stats = await getRegisterVisitStats(selectedRange, PROJECT_TAG);
 
   return (
     <>

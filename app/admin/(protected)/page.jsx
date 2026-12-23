@@ -9,6 +9,7 @@ import {
   EMAIL_CONFIRMATION_STATUS_META,
 } from "@/lib/email-status";
 import { formatThaiDateTime } from "@/lib/format";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import {
   listRegistrations,
   parseAdminListSearchParams,
@@ -100,17 +101,20 @@ async function RegistrationList({ searchParams }) {
   const { adminHref } = await getAdminUrlBuilders();
   const adminHomeHref = adminHref("/admin");
   const params = parseAdminListSearchParams(raw);
-  const data = await listRegistrations({
-    q: params.q || undefined,
-    status: params.status || undefined,
-    emailStatus: params.emailStatus || undefined,
-    brand: params.brand || undefined,
-    model: params.model || undefined,
-    packageCode: params.packageCode || undefined,
-    dateFrom: params.dateFrom || undefined,
-    dateTo: params.dateTo || undefined,
-    page: params.page,
-  });
+  const data = await listRegistrations(
+    {
+      q: params.q || undefined,
+      status: params.status || undefined,
+      emailStatus: params.emailStatus || undefined,
+      brand: params.brand || undefined,
+      model: params.model || undefined,
+      packageCode: params.packageCode || undefined,
+      dateFrom: params.dateFrom || undefined,
+      dateTo: params.dateTo || undefined,
+      page: params.page,
+    },
+    PROJECT_TAG,
+  );
 
   const hasFilters = Boolean(
     params.q ||

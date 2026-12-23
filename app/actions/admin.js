@@ -16,6 +16,7 @@ import {
   revealStatementPasswordForStaff,
   setDocumentReviewStatusForStaff,
 } from "@/lib/registration-documents";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { changeRegistrationStatus, StatusConflictError } from "@/lib/registrations";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request";
@@ -119,6 +120,7 @@ export async function updateStatusAction(_prevState, formData) {
       nextStatus,
       staff: { id: staff.id, name: staff.name },
       note: note || null,
+      projectTag: PROJECT_TAG,
     });
   } catch (error) {
     if (error instanceof StatusConflictError) {
@@ -167,6 +169,7 @@ export async function revealStatementPasswordAction(_prevState, formData) {
   const result = await revealStatementPasswordForStaff(documentId, {
     staff,
     ip: await getClientIp(),
+    projectTag: PROJECT_TAG,
   });
   if (!result.ok) {
     return { status: "error", message: result.message };
@@ -206,6 +209,7 @@ export async function updateDocumentStatusAction(_prevState, formData) {
     reason,
     staff,
     ip: await getClientIp(),
+    projectTag: PROJECT_TAG,
   });
   if (!result.ok) {
     return { status: "error", message: result.message };

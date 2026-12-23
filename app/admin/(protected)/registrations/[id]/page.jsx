@@ -19,6 +19,7 @@ import {
   formatFileSize,
 } from "@/lib/registration-document-policy";
 import { formatThaiNationalId } from "@/lib/thai-national-id";
+import { PROJECT_TAG } from "@/lib/project-tag";
 import { getRegistrationDetail } from "@/lib/registrations";
 import { StatusUpdateForm } from "./status-form";
 
@@ -87,7 +88,7 @@ function Card({ title, description, children }) {
 
 async function RegistrationDetail({ params }) {
   const { id } = await params;
-  const registration = await getRegistrationDetail(id);
+  const registration = await getRegistrationDetail(id, PROJECT_TAG);
   if (!registration) notFound();
 
   return (
