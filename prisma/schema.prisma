@@ -1,0 +1,218 @@
+// Prisma schema for the landing registration campaign.
+
+generator client {
+  provider        = "prisma-client-js"
+  binaryTargets   = ["native", "debian-openssl-1.1.x"]
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RegistrationStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  CANCELLED
+}
+
+enum StaffRole {
+  STAFF
+  ADMIN
+}
+
+enum EmailConfirmationStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+}
+
+enum EmailSendStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum RegistrationDocumentType {
+  ID_CARD
+  STATEMENT
+}
+
+enum RegistrationDocumentStatus {
+  PENDING
+  UPLOADED
+  REJECTED
+}
+
+enum RegistrationDocumentAuditAction {
+  DOWNLOAD
+  VIEW_PASSWORD
+  REJECT
+  RESTORE
+}
+
+model Registration {
+  id                             String                      @id @default(cuid())
+  referenceCode                  String                      @unique
+  submissionKey                  String?                     @unique
+  fullName                       String                      @unique
+  nationalId                     String?                     @unique
+  phone                          String                      @unique
+  email                          String?
+  brand                          String
+  model                          String
+  offerCode                      String
+  storage                        String?
+  color                          String?
+  packageCode                    String
+  packageName                    String
+  monthlyPrice                   Int?
+  installmentMonths              Int?
+  downPayment                    Int?
+  branch                         String?
+  status                         RegistrationStatus          @default(NEW)
+  source                         String?
+  campaignCode                   String?
+  consentVersion                 String
+  consentedAt                    DateTime
+  marketingConsent               Boolean                     @default(false)
+  marketingConsentedAt           DateTime?
+  emailConfirmationStatus        EmailConfirmationStatus?
+  emailConfirmedAt               DateTime?
+  emailConfirmationTokenHash     String?                     @unique
+  emailConfirmationExpiresAt     DateTime?
+  confirmationEmailSentAt        DateTime?
+  confirmationEmailSendStatus    EmailSendStatus?
+  confirmationEmailLastAttemptAt DateTime?
+  createdAt                      DateTime                    @default(now())
+  updatedAt                      DateTime                    @updatedAt
+  statusHistory                  RegistrationStatusHistory[]
+  confirmationTokens             RegistrationConfirmationToken[]
+  documents                      RegistrationDocument[]
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([brand])
+  @@index([model])
+  @@index([packageCode])
+  @@index([email])
+  @@index([emailConfirmationStatus, emailConfirmationExpiresAt])
+  @@map("registrations")
+}
+
+model RegistrationConfirmationToken {
+  id             String       @id @default(cuid())
+  registrationId String
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  createdAt      DateTime     @default(now())
+
+  @@index([registrationId])
+  @@index([expiresAt])
+  @@map("registration_confirmation_tokens")
+}
+
+model RegistrationStatusHistory {
+  id             String              @id @default(cuid())
+  registrationId String
+  registration   Registration        @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  oldStatus      RegistrationStatus?
+  newStatus      RegistrationStatus
+  changedById    String?
+  changedBy      StaffUser?          @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  changedByName  String
+  note           String?
+  createdAt      DateTime            @default(now())
+
+  @@index([registrationId, createdAt])
+  @@map("registration_status_history")
+}
+
+model RegisterVisit {
+  id           String   @id @default(cuid())
+  visitId      String   @unique
+  visitorId    String
+  ipAddress    String?
+  entryPoint   String
+  source       String?
+  campaignCode String?
+  visitedAt    DateTime @default(now())
+
+  @@index([visitedAt])
+  @@index([entryPoint, visitedAt])
+  @@index([visitorId, visitedAt])
+  @@map("register_visits")
+}
+
+model StaffUser {
+  id            String                      @id @default(cuid())
+  username      String                      @unique
+  name          String
+  passwordHash  String
+  role          StaffRole                   @default(STAFF)
+  active        Boolean                     @default(true)
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+  sessions      StaffSession[]
+  statusChanges RegistrationStatusHistory[]
+
+  @@map("staff_users")
+}
+
+model StaffSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("staff_sessions")
+}
+
+model RegistrationDocument {
+  id                         String                          @id @default(cuid())
+  registrationId             String?
+  registration               Registration?                   @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  type                       RegistrationDocumentType
+  objectKey                  String                          @unique
+  fileName                   String
+  mimeType                   String
+  sizeBytes                  Int
+  status                     RegistrationDocumentStatus      @default(PENDING)
+  uploadTokenHash            String?                         @unique
+  uploadTokenExpiresAt       DateTime?
+  uploadedAt                 DateTime?
+  verifiedAt                 DateTime?
+  rejectionReason            String?
+  statementPasswordEncrypted String?
+  createdAt                  DateTime                        @default(now())
+  updatedAt                  DateTime                        @updatedAt
+  auditLogs                  RegistrationDocumentAuditLog[]
+
+  @@index([registrationId])
+  @@index([status, createdAt])
+  @@index([uploadTokenExpiresAt])
+  @@map("registration_documents")
+}
+
+model RegistrationDocumentAuditLog {
+  id             String                    @id @default(cuid())
+  documentId     String?
+  document       RegistrationDocument?     @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  registrationId String?
+  staffUserId    String?
+  staffName      String
+  action         RegistrationDocumentAuditAction
+  ipAddress      String?
+  createdAt      DateTime                  @default(now())
+
+  @@index([documentId, createdAt])
+  @@index([registrationId, createdAt])
+  @@map("registration_document_audit_logs")
+}
