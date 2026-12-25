@@ -120,6 +120,8 @@ export function RegistrationForm({
   const submitDisabled =
     pending ||
     !selection ||
+    !selection.installmentMonths ||
+    !selection.installment ||
     !turnstileToken ||
     uploadingDocuments ||
     !documentsReady;
@@ -235,7 +237,16 @@ export function RegistrationForm({
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (submittingRef.current || !selection) return;
+    if (submittingRef.current) return;
+    if (!selection || !selection.installmentMonths || !selection.installment) {
+      setState({
+        status: "error",
+        message: !selection
+          ? "กรุณาเลือกรุ่นและแพ็กเกจก่อนส่งข้อมูล"
+          : "กรุณาเลือกระยะเวลาผ่อนก่อนส่งข้อมูล",
+      });
+      return;
+    }
 
     const nationalIdValidationError = validateThaiNationalId(nationalId);
     if (nationalIdValidationError) {
@@ -319,6 +330,7 @@ export function RegistrationForm({
       brand: selection.brandId,
       modelId: selection.model.id,
       packageCode: selection.pkg.code,
+      installmentMonths: selection.installmentMonths,
       branch,
       privacyConsent,
       marketingConsent,
@@ -674,6 +686,11 @@ export function RegistrationForm({
               type="hidden"
               name="packageCode"
               value={selection.pkg.code}
+            />
+            <input
+              type="hidden"
+              name="installmentMonths"
+              value={selection.installmentMonths ?? ""}
             />
           </>
         ) : null}
@@ -1059,6 +1076,16 @@ export function RegistrationForm({
               ไปเลือกข้อเสนอก่อนส่งข้อมูล
             </a>
           </div>
+        ) : !selection.installmentMonths ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            ยังไม่ได้เลือกระยะเวลาผ่อน{" "}
+            <a
+              href="#installment-months"
+              className="font-semibold underline underline-offset-2"
+            >
+              ไปเลือกระยะเวลาผ่อนก่อนส่งข้อมูล
+            </a>
+          </div>
         ) : null}
 
         {submitDisabled && !pending ? (
@@ -1067,7 +1094,11 @@ export function RegistrationForm({
             className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950"
           >
             ยังส่งข้อมูลไม่ได้ เนื่องจาก:
-            {!selection ? " ยังไม่ได้เลือกรุ่นและแพ็กเกจ;" : ""}
+            {!selection
+              ? " ยังไม่ได้เลือกรุ่นและแพ็กเกจ;"
+              : !selection.installmentMonths
+                ? " ยังไม่ได้เลือกระยะเวลาผ่อน;"
+                : ""}
             {!documentsReady
               ? uploadingDocuments
                 ? " กำลังอัปโหลดเอกสาร;"

@@ -20,6 +20,7 @@ export async function submitRegistration(_prevState, formData) {
     brand: asString(formData.get("brand")),
     modelId: asString(formData.get("modelId")),
     packageCode: asString(formData.get("packageCode")),
+    installmentMonths: formData.get("installmentMonths"),
     branch: asString(formData.get("branch")),
     privacyConsent: formData.get("privacyConsent") === "on",
     marketingConsent: formData.get("marketingConsent") === "on",

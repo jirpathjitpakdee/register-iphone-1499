@@ -5,7 +5,7 @@ export default function manifest() {
     name: `${SITE_NAME} | iPhone 18 Pro Max ดาวน์ 0 บาท`,
     short_name: SITE_NAME,
     description:
-      "ลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ iPhone 18 Pro Max พร้อมแพ็กเกจ ดาวน์ 0 บาท ผ่อนขั้นต่ำ 24 เดือน",
+      "ลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ iPhone 18 Pro Max พร้อมแพ็กเกจ ดาวน์ 0 บาท เลือกระยะเวลาผ่อนได้ 6 / 12 / 24 เดือน",
     lang: "th",
     start_url: "/",
     display: "browser",

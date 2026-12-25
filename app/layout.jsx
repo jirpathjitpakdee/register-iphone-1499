@@ -9,9 +9,9 @@ const anuphan = Anuphan({
 });
 
 const DEFAULT_TITLE =
-  "iPhone 18 Pro Max ดาวน์ 0 บาท ผ่อนขั้นต่ำ 24 เดือน | NEXT ETT";
+  "iPhone 18 Pro Max ดาวน์ 0 บาท ผ่อนได้ 6 / 12 / 24 เดือน | NEXT ETT";
 const DEFAULT_DESCRIPTION =
-  "ลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ iPhone 18 Pro Max ความจุ 256GB และ 512GB พร้อมแพ็กเกจ ดาวน์ 0 บาท ผ่อนขั้นต่ำ 24 เดือน จำกัด 99 เครื่อง ตามเงื่อนไขที่กำหนด";
+  "ลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ iPhone 18 Pro Max ความจุ 256GB และ 512GB พร้อมแพ็กเกจ ดาวน์ 0 บาท เลือกระยะเวลาผ่อนได้ 6 / 12 / 24 เดือน จำกัด 99 เครื่อง ตามเงื่อนไขที่กำหนด";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

@@ -90,7 +90,7 @@ export function MobileRegisterBar() {
           </p>
           <p className="text-sm font-semibold leading-5 text-slate-900">
             <span className="block">ดาวน์ 0 บาท</span>
-            <span className="block">ผ่อนขั้นต่ำ 24 เดือน</span>
+            <span className="block">ผ่อนได้ 6/12/24 เดือน</span>
           </p>
         </div>
         <Link

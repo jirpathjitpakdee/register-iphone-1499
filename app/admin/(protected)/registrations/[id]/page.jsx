@@ -183,7 +183,7 @@ async function RegistrationDetail({ params }) {
                   : "ไม่ระบุ"}
               </InfoRow>
               <InfoRow label="ระยะเวลาผ่อน">
-                {registration.installmentMonths !== null
+                {registration.installmentMonths != null
                   ? `${registration.installmentMonths} เดือน`
                   : "ไม่ระบุ"}
               </InfoRow>

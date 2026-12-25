@@ -3,7 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import { CAMPAIGN_MEDIA } from "@/lib/campaign-media";
-import { BRANDS, CAMPAIGN, getBrand } from "@/lib/catalog";
+import {
+  BRANDS,
+  CAMPAIGN,
+  getBrand,
+  getInstallmentOption,
+  getInstallmentOptions,
+} from "@/lib/catalog";
 import {
   IconArrowRight,
   IconCheck,
@@ -18,7 +24,18 @@ function isBrandId(value) {
   return BRANDS.some((brand) => brand.id === value);
 }
 
-function resolveInitialSelection(modelParam, packageParam) {
+function parseInstallmentMonths(value) {
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? value : null;
+  }
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const months = Number.parseInt(trimmed, 10);
+  return Number.isSafeInteger(months) ? months : null;
+}
+
+function resolveInitialSelection(modelParam, packageParam, monthsParam) {
   if (modelParam) {
     for (const brand of BRANDS) {
       if (!brand.available) continue;
@@ -28,26 +45,49 @@ function resolveInitialSelection(modelParam, packageParam) {
         model.packages.find((item) => item.code === packageParam) ??
         model.packages[0];
       if (!pkg) continue;
-      return { brandId: brand.id, modelId: model.id, packageCode: pkg.code };
+      const requestedMonths = parseInstallmentMonths(monthsParam);
+      const option =
+        requestedMonths === null
+          ? undefined
+          : getInstallmentOption(model, requestedMonths);
+      return {
+        brandId: brand.id,
+        modelId: model.id,
+        packageCode: pkg.code,
+        installmentMonths: option?.months ?? null,
+      };
     }
   }
-  return { brandId: "", modelId: "", packageCode: "" };
+  return {
+    brandId: "",
+    modelId: "",
+    packageCode: "",
+    installmentMonths: null,
+  };
 }
 
 export function RegistrationExperience({
   submissionKey,
   initialModelId,
   initialPackageCode,
+  initialInstallmentMonths,
   initialSource,
   initialCampaignCode,
   turnstileSiteKey,
 }) {
   const [initialSelection] = useState(() =>
-    resolveInitialSelection(initialModelId, initialPackageCode),
+    resolveInitialSelection(
+      initialModelId,
+      initialPackageCode,
+      initialInstallmentMonths,
+    ),
   );
   const [brandId, setBrandId] = useState(initialSelection.brandId);
   const [modelId, setModelId] = useState(initialSelection.modelId);
   const [packageCode, setPackageCode] = useState(initialSelection.packageCode);
+  const [installmentMonths, setInstallmentMonths] = useState(
+    initialSelection.installmentMonths,
+  );
   const [tracking] = useState(() => ({
     source: initialSource?.trim().slice(0, 64) || "direct",
     campaignCode: initialCampaignCode?.trim().slice(0, 64) || CAMPAIGN.code,
@@ -61,16 +101,29 @@ export function RegistrationExperience({
   const selectedPackage =
     selectedModel?.packages.find((item) => item.code === packageCode) ??
     selectedModel?.packages[0];
+  const selectedInstallment = selectedModel
+    ? getInstallmentOption(selectedModel, installmentMonths)
+    : undefined;
 
   const selection =
     selectedModel && selectedPackage
-      ? { brandId, model: selectedModel, pkg: selectedPackage }
+      ? {
+          brandId,
+          model: selectedModel,
+          pkg: selectedPackage,
+          installmentMonths: selectedInstallment?.months ?? null,
+          installment: selectedInstallment ?? null,
+        }
       : null;
+  const selectedMonthlyPrice = selection?.installment?.monthlyPrice ?? null;
 
   function handleSelectBrand(nextBrand) {
     if (!isBrandId(nextBrand.id)) return;
     // Each capacity has exactly one model, so choosing it selects that model.
     const onlyModel = nextBrand.models[0];
+    if (nextBrand.id !== brandId || onlyModel?.id !== modelId) {
+      setInstallmentMonths(null);
+    }
     setBrandId(nextBrand.id);
     setModelId(onlyModel?.id ?? "");
     setPackageCode(onlyModel?.packages[0]?.code ?? "");
@@ -277,8 +330,11 @@ export function RegistrationExperience({
 
                         <div className="mt-5 flex items-center justify-between border-t border-[#d5e3f1] pt-4">
                           <span className="text-xs text-slate-600">
-                            ดาวน์ {model.downPayment} บาท · ผ่อนขั้นต่ำ{" "}
-                            {model.installmentMonths} เดือน
+                            ดาวน์ {model.downPayment} บาท · ผ่อนได้{" "}
+                            {getInstallmentOptions(model)
+                              .map((option) => option.months)
+                              .join(" / ")}{" "}
+                            เดือน
                           </span>
                           <span
                             className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
@@ -310,16 +366,27 @@ export function RegistrationExperience({
                         {selection.model.model}
                       </h2>
                       <p className="mt-1 text-sm text-slate-600">
-                        รหัสข้อเสนอ {selection.model.offerCode} · {selection.pkg.name}
+                        {selection.installment
+                          ? `รหัสข้อเสนอ ${selection.installment.offerCode} · ${selection.pkg.name}`
+                          : `${selection.pkg.name} · เลือกระยะเวลาผ่อนเพื่อแสดงรหัสข้อเสนอ`}
                       </p>
                     </div>
-                    <a
-                      href="#register"
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#0f2e52] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#17406e]"
-                    >
-                      ไปที่แบบฟอร์มลงทะเบียน
-                      <IconArrowRight className="h-4 w-4" />
-                    </a>
+                    {selection.installment ? (
+                      <a
+                        href="#register"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#0f2e52] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#17406e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f2e52]"
+                      >
+                        ไปที่แบบฟอร์มลงทะเบียน
+                        <IconArrowRight className="h-4 w-4" />
+                      </a>
+                    ) : (
+                      <a
+                        href="#installment-months"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                      >
+                        เลือกระยะเวลาผ่อนก่อน
+                      </a>
+                    )}
                   </div>
 
                   <dl className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -331,14 +398,24 @@ export function RegistrationExperience({
                     </div>
                     <div className="rounded-2xl border border-[#c6d9ec] bg-[#f4f9fe] p-4">
                       <dt className="text-xs text-slate-600">ระยะเวลาผ่อน</dt>
-                      <dd className="mt-1 text-lg font-bold text-slate-950">
-                        ขั้นต่ำ {selection.model.installmentMonths} เดือน*
+                      <dd
+                        className={`mt-1 text-lg font-bold ${
+                          selection.installmentMonths
+                            ? "text-slate-950"
+                            : "text-amber-800"
+                        }`}
+                      >
+                        {selection.installmentMonths
+                          ? `${selection.installmentMonths} เดือน*`
+                          : "ยังไม่เลือก"}
                       </dd>
                     </div>
                     <div className="rounded-2xl border border-[#c6d9ec] bg-[#f4f9fe] p-4">
                       <dt className="text-xs text-slate-600">ค่างวด</dt>
                       <dd className="mt-1 text-sm font-semibold leading-6 text-slate-950">
-                        แจ้งค่างวดหลังอนุมัติ
+                        {selectedMonthlyPrice !== null
+                          ? `${selectedMonthlyPrice.toLocaleString("th-TH")} บาท/เดือน*`
+                          : "แจ้งค่างวดหลังอนุมัติ"}
                       </dd>
                     </div>
                   </dl>
@@ -379,6 +456,70 @@ export function RegistrationExperience({
                         );
                       })}
                     </div>
+                  </fieldset>
+
+                  <fieldset id="installment-months" className="mt-5">
+                    <legend className="text-sm font-semibold text-slate-950">
+                      ระยะเวลาผ่อน
+                    </legend>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      {getInstallmentOptions(selection.model).map((option) => {
+                        const checked =
+                          selection.installmentMonths === option.months;
+                        return (
+                          <label
+                            key={option.months}
+                            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border p-3 transition ${
+                              checked
+                                ? "border-blue-500 bg-blue-50"
+                                : "border-[#c6d9ec] bg-white hover:border-blue-300"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="installmentChoice"
+                              value={option.months}
+                              checked={checked}
+                              onChange={() =>
+                                setInstallmentMonths(option.months)
+                              }
+                              aria-describedby={
+                                selection.installmentMonths
+                                  ? "installment-months-note"
+                                  : "installment-months-note installment-months-error"
+                              }
+                              className="h-5 w-5 shrink-0 accent-blue-700"
+                            />
+                            <span className="min-w-0">
+                              <span className="block text-sm font-semibold text-slate-950">
+                                {option.months} เดือน
+                              </span>
+                              {option.monthlyPrice !== null &&
+                              option.monthlyPrice !== undefined ? (
+                                <span className="mt-0.5 block text-xs text-slate-600">
+                                  {option.monthlyPrice.toLocaleString("th-TH")}{" "}
+                                  บาท/เดือน
+                                </span>
+                              ) : null}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <p
+                      id="installment-months-note"
+                      className="mt-2 text-xs leading-5 text-slate-600"
+                    >
+                      ค่างวดและเงื่อนไขจะแจ้งหลังผ่านการอนุมัติ
+                    </p>
+                    {!selection.installmentMonths ? (
+                      <p
+                        id="installment-months-error"
+                        className="mt-1.5 text-xs font-medium text-amber-800"
+                      >
+                        กรุณาเลือกระยะเวลาผ่อนก่อนไปที่แบบฟอร์ม
+                      </p>
+                    ) : null}
                   </fieldset>
 
                   <p className="mt-4 text-xs leading-6 text-slate-600">
@@ -490,8 +631,14 @@ export function RegistrationExperience({
                   </p>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
                     <span>ดาวน์ {selection.model.downPayment} บาท*</span>
-                    <span>
-                      ผ่อนขั้นต่ำ {selection.model.installmentMonths} เดือน*
+                    <span
+                      className={
+                        selection.installmentMonths ? undefined : "text-amber-800"
+                      }
+                    >
+                      {selection.installmentMonths
+                        ? `ผ่อน ${selection.installmentMonths} เดือน*`
+                        : "ยังไม่ได้เลือกระยะเวลาผ่อน"}
                     </span>
                     <span>แจ้งค่างวดหลังอนุมัติ</span>
                   </div>

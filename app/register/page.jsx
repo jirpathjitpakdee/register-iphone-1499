@@ -12,7 +12,7 @@ import { OG_IMAGES, SITE_NAME } from "@/lib/site";
 export const metadata = {
   title: "ลงทะเบียนจองสิทธิ์ iPhone 18 Pro Max",
   description:
-    "เลือกความจุ 256GB หรือ 512GB ของ iPhone 18 Pro Max พร้อมแพ็กเกจจริงใจ แล้วลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ เจ้าหน้าที่จะติดต่อกลับเพื่อตรวจสอบคุณสมบัติและแจ้งเงื่อนไข",
+    "เลือกความจุ 256GB หรือ 512GB ของ iPhone 18 Pro Max พร้อมแพ็กเกจจริงใจและระยะเวลาผ่อน 6 / 12 / 24 เดือน แล้วลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ เจ้าหน้าที่จะติดต่อกลับเพื่อตรวจสอบคุณสมบัติและแจ้งเงื่อนไข",
   alternates: { canonical: "/register" },
   openGraph: {
     type: "website",
@@ -22,7 +22,7 @@ export const metadata = {
     url: "/register",
     title: "ลงทะเบียนจองสิทธิ์ iPhone 18 Pro Max",
     description:
-      "เลือกความจุ 256GB หรือ 512GB ของ iPhone 18 Pro Max พร้อมแพ็กเกจจริงใจ แล้วลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ เจ้าหน้าที่จะติดต่อกลับเพื่อตรวจสอบคุณสมบัติและแจ้งเงื่อนไข",
+      "เลือกความจุ 256GB หรือ 512GB ของ iPhone 18 Pro Max พร้อมแพ็กเกจจริงใจและระยะเวลาผ่อน 6 / 12 / 24 เดือน แล้วลงทะเบียนจองสิทธิ์เพื่อขออนุมัติ เจ้าหน้าที่จะติดต่อกลับเพื่อตรวจสอบคุณสมบัติและแจ้งเงื่อนไข",
   },
 };
 
@@ -77,6 +77,10 @@ async function RegistrationExperienceLoader({ searchParams }) {
         submissionKey={crypto.randomUUID()}
         initialModelId={firstParam(params, "model")}
         initialPackageCode={firstParam(params, "package")}
+        initialInstallmentMonths={
+          firstParam(params, "months") ??
+          firstParam(params, "installmentMonths")
+        }
         initialSource={rawSource}
         initialCampaignCode={rawCampaignCode}
         turnstileSiteKey={turnstileSiteKey}

@@ -32,6 +32,7 @@ export async function POST(request) {
       brand: data.brand,
       modelId: data.modelId,
       packageCode: data.packageCode,
+      installmentMonths: data.installmentMonths,
       branch: data.branch,
       privacyConsent: data.privacyConsent,
       marketingConsent: data.marketingConsent,
