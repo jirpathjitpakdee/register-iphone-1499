@@ -70,6 +70,7 @@ model Registration {
   packageCode                    String
   packageName                    String
   monthlyPrice                   Int?
+  interestRate                   Int?
   installmentMonths              Int?
   downPayment                    Int?
   branch                         String?

@@ -187,6 +187,11 @@ async function RegistrationDetail({ params }) {
                   ? `${registration.installmentMonths} เดือน`
                   : "ไม่ระบุ"}
               </InfoRow>
+              <InfoRow label="ดอกเบี้ย">
+                {registration.interestRate != null
+                  ? `${registration.interestRate}%`
+                  : "ไม่ระบุ"}
+              </InfoRow>
               <InfoRow label="ความจุ / สี">
                 {[
                   registration.storage

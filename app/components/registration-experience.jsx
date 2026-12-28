@@ -116,6 +116,11 @@ export function RegistrationExperience({
         }
       : null;
   const selectedMonthlyPrice = selection?.installment?.monthlyPrice ?? null;
+  const offerInterestRate = selection
+    ? (selection.installment?.interestRate ??
+      getInstallmentOptions(selection.model)[0]?.interestRate ??
+      null)
+    : null;
 
   function handleSelectBrand(nextBrand) {
     if (!isBrandId(nextBrand.id)) return;
@@ -389,7 +394,7 @@ export function RegistrationExperience({
                     )}
                   </div>
 
-                  <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+                  <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-2xl border border-[#c6d9ec] bg-[#f4f9fe] p-4">
                       <dt className="text-xs text-slate-600">เงินดาวน์</dt>
                       <dd className="mt-1 text-lg font-bold text-slate-950">
@@ -408,6 +413,14 @@ export function RegistrationExperience({
                         {selection.installmentMonths
                           ? `${selection.installmentMonths} เดือน*`
                           : "ยังไม่เลือก"}
+                      </dd>
+                    </div>
+                    <div className="rounded-2xl border border-[#c6d9ec] bg-[#f4f9fe] p-4">
+                      <dt className="text-xs text-slate-600">ดอกเบี้ย</dt>
+                      <dd className="mt-1 text-lg font-bold text-slate-950">
+                        {offerInterestRate !== null
+                          ? `${offerInterestRate}%*`
+                          : "ไม่ระบุ"}
                       </dd>
                     </div>
                     <div className="rounded-2xl border border-[#c6d9ec] bg-[#f4f9fe] p-4">
@@ -499,6 +512,12 @@ export function RegistrationExperience({
                                 <span className="mt-0.5 block text-xs text-slate-600">
                                   {option.monthlyPrice.toLocaleString("th-TH")}{" "}
                                   บาท/เดือน
+                                </span>
+                              ) : null}
+                              {option.interestRate !== null &&
+                              option.interestRate !== undefined ? (
+                                <span className="mt-0.5 block text-xs text-slate-600">
+                                  ดอกเบี้ย {option.interestRate}%
                                 </span>
                               ) : null}
                             </span>
@@ -640,6 +659,9 @@ export function RegistrationExperience({
                         ? `ผ่อน ${selection.installmentMonths} เดือน*`
                         : "ยังไม่ได้เลือกระยะเวลาผ่อน"}
                     </span>
+                    {offerInterestRate !== null ? (
+                      <span>ดอกเบี้ย {offerInterestRate}%*</span>
+                    ) : null}
                     <span>แจ้งค่างวดหลังอนุมัติ</span>
                   </div>
                 </div>
